@@ -496,7 +496,7 @@ integration_probe() {
 }
 
 integration_account_probe() {
-  local origin="http://localhost:$1" email="member@example.test" password cookies status=0
+  local origin="http://127.0.0.1:$1" email="member@example.test" password cookies status=0
   password="$(node -p 'require("node:crypto").randomBytes(24).toString("base64url")')"
   cookies="$(mktemp)"
 
