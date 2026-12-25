@@ -486,6 +486,32 @@ integration_probe() {
   }
 
   log "  integration health: ${body}"
+
+  integration_account_probe "${port}" || {
+    printf 'An account could not be created, signed in to, and used.\n' >&2
+    PIRUT_DATA_DIR="${data_dir}" PIRUT_IMAGE="${DEV_IMAGE}" \
+      integration_compose logs --tail 30 web >&2
+    return 1
+  }
+}
+
+integration_account_probe() {
+  local origin="http://localhost:$1" email="member@example.test" password cookies status=0
+  password="$(node -p 'require("node:crypto").randomBytes(24).toString("base64url")')"
+  cookies="$(mktemp)"
+
+  curl -fsS -H 'content-type: application/json' \
+    -d "{\"name\":\"Member\",\"email\":\"${email}\",\"password\":\"${password}\"}" \
+    "${origin}/api/setup/first-user" >/dev/null &&
+    curl -fsS -c "${cookies}" -H "origin: ${origin}" \
+      -H 'content-type: application/json' \
+      -d "{\"email\":\"${email}\",\"password\":\"${password}\"}" \
+      "${origin}/api/auth/sign-in/email" >/dev/null &&
+    curl -fsS -b "${cookies}" "${origin}/api/household/members" |
+    grep -q "\"email\":\"${email}\"" || status=1
+
+  rm -f "${cookies}"
+  return "${status}"
 }
 
 check_integration() {
