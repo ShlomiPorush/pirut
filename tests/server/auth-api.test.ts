@@ -83,6 +83,17 @@ describe("session guard", () => {
     });
     expect(response.statusCode).toBe(401);
   });
+
+  it.each(["/%61pi/transactions", "/%61pi/household/members"])(
+    "requires a session for every form of a guarded route: %s",
+    async (url) => {
+      const app = await startApp();
+
+      const response = await app.inject({ method: "GET", url });
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toEqual({ error: "unauthorized" });
+    },
+  );
 });
 
 describe("GET /api/setup/status", () => {
