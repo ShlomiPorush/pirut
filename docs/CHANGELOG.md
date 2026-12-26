@@ -58,6 +58,8 @@ Versioning scheme selection is deferred until the first release is prepared.
 
 ### Fixed
 
+- The session check now uses the route that the server matched. An unknown `/api/` path answers 404 instead of 401.
+
 - `scripts/local.sh -b` demanded Node and pnpm on the host to run `pnpm install` before building the image, and failed in any shell where Node was not on the PATH. The Dockerfile already installs from the lockfile inside the build, so the host install was redundant. Building now needs Docker only.
 
 - The language guard scanned only tracked files, so a new file containing Hebrew passed locally and would have failed only after being committed and pushed. It now scans untracked files too.
