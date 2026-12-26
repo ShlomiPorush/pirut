@@ -15,6 +15,13 @@
       "when": 1787921479971,
       "tag": "0001_youthful_mikhail_rasputin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798222612000,
+      "tag": "0002_nullable_account_issuer",
+      "breakpoints": true
     }
   ]
 }

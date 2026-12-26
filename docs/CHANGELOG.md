@@ -41,6 +41,8 @@ Versioning scheme selection is deferred until the first release is prepared.
 
 ### Security
 
+- Updated the packages that the dependency audit reported, including Better Auth, Fastify, and Vite. Better Auth no longer uses the `account.issuer` column, so a migration makes the column nullable and drops its unique constraint. It runs at server start and keeps the existing values.
+
 - `scripts/local.sh up -d` inspects the running web container's published ports and warns when any binding is not on `127.0.0.1`, since the application has no login yet. It reports only: the machine-local development file and the running environment belong to the developer, and the script never alters them.
 
 - A verification check that fails when statement-shaped files (`.xlsx`, `.xls`, `.csv`, `.pdf`) or anything under `internal/` becomes tracked outside `tests/fixtures/`. Committing a real statement to a public repository is unrecoverable, and an ignore rule alone is one typo away from failing.
