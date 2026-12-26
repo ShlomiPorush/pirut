@@ -146,8 +146,7 @@ export const authAccounts = pgTable(
   "account",
   {
     id: text("id").primaryKey(),
-    /** Distinguishes the credential issuer; unique together with `accountId`. */
-    issuer: text("issuer").notNull(),
+    issuer: text("issuer"),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
     userId: text("user_id")
@@ -164,10 +163,7 @@ export const authAccounts = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [
-    unique("account_issuer_account_id_unique").on(table.issuer, table.accountId),
-    index("account_user_id_idx").on(table.userId),
-  ],
+  (table) => [index("account_user_id_idx").on(table.userId)],
 );
 
 export const authVerifications = pgTable(

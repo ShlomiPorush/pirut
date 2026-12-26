@@ -1,5 +1,5 @@
 import { fromNodeHeaders } from "better-auth/node";
-import type { FastifyRequest, onRequestAsyncHookHandler } from "fastify";
+import type { onRequestAsyncHookHandler } from "fastify";
 import { PUBLIC_API_PREFIXES, type AuthUser } from "../../application/auth-contracts.ts";
 import type { AuthInstance } from "../../infrastructure/auth/auth.ts";
 
@@ -24,14 +24,10 @@ declare module "fastify" {
 /** Everything the API serves lives under this prefix; the rest is the interface itself. */
 const API_PREFIX = "/api/";
 
-export function isPublicApiPath(pathname: string): boolean {
-  return PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-}
-
-/** The path alone. A query string must never decide whether a route is guarded. */
-export function requestPathname(request: FastifyRequest): string {
-  const separator = request.url.indexOf("?");
-  return separator === -1 ? request.url : request.url.slice(0, separator);
+function isGuardedRoute(route: string): boolean {
+  return (
+    route.startsWith(API_PREFIX) && !PUBLIC_API_PREFIXES.some((prefix) => route.startsWith(prefix))
+  );
 }
 
 /** Narrows Better Auth's user record to the three fields the contract exposes. */
@@ -41,9 +37,8 @@ export function toAuthUser(user: { id: string; name: string; email: string }): A
 
 export function createSessionGuard(auth: AuthInstance): onRequestAsyncHookHandler {
   return async function sessionGuard(request, reply) {
-    const pathname = requestPathname(request);
-    if (!pathname.startsWith(API_PREFIX)) return;
-    if (isPublicApiPath(pathname)) return;
+    const matchedRoute = request.routeOptions.url;
+    if (matchedRoute === undefined || !isGuardedRoute(matchedRoute)) return;
 
     const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) });
     if (session === null) {
