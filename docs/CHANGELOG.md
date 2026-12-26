@@ -41,6 +41,8 @@ Versioning scheme selection is deferred until the first release is prepared.
 
 ### Security
 
+- Updated the packages that the dependency audit reported, including Better Auth, Fastify, and Vite. Better Auth no longer uses the `account.issuer` column, so a migration makes the column nullable and drops its unique constraint. It runs at server start and keeps the existing values.
+
 - `scripts/local.sh up -d` inspects the running web container's published ports and warns when any binding is not on `127.0.0.1`, since the application has no login yet. It reports only: the machine-local development file and the running environment belong to the developer, and the script never alters them.
 
 - A verification check that fails when statement-shaped files (`.xlsx`, `.xls`, `.csv`, `.pdf`) or anything under `internal/` becomes tracked outside `tests/fixtures/`. Committing a real statement to a public repository is unrecoverable, and an ignore rule alone is one typo away from failing.
@@ -55,6 +57,8 @@ Versioning scheme selection is deferred until the first release is prepared.
 - The repository root now holds only the files tooling must find there. Docker files moved to `config/docker/` (including the machine-local `.env` and `docker-compose-dev.yml`), the ESLint and Vitest configs to `config/`, the changelog to `docs/`, and the security policy to `.github/`. `.prettierignore` and `.node-version` were removed: Prettier exclusions are negated globs in the `format` scripts, and `engines.node` in `package.json` is the single Node version contract.
 
 ### Fixed
+
+- The session check now uses the route that the server matched. An unknown `/api/` path answers 404 instead of 401.
 
 - `scripts/local.sh -b` demanded Node and pnpm on the host to run `pnpm install` before building the image, and failed in any shell where Node was not on the PATH. The Dockerfile already installs from the lockfile inside the build, so the host install was redundant. Building now needs Docker only.
 
